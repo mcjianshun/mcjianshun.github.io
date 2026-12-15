@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小小辅助 · 悬赏配色</title>
+<style>
+*{box-sizing:border-box}
+body{--bg:#f4f4f4;--paper:white;--text:#333;--sub:#68686e;--line:#dedee1;--box:#f8f9fa;--pink:#ffb6c1;--focus:#b44364;--light:#fff2f5;margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,"Microsoft YaHei",sans-serif;padding:16px 10px}
+main{max-width:600px;background:var(--paper);margin:auto;padding:20px 24px 22px;border-radius:8px;box-shadow:0 0 10px #0001}
+h1{text-align:center;font-size:24px;margin:0 0 4px}
+p{margin:0;color:var(--sub);font-size:13px}
+header{text-align:center}
+h2{font-size:16px;margin:0}
+.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar{margin:17px 0 9px}
+button,input,textarea{font:inherit;color:inherit;border-radius:5px}
+button{border:none;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#schemes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#schemes button{padding:8px 3px 9px;border:1px solid var(--line);font-size:14px}
+#schemes button[aria-pressed=true]{background:var(--light);border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.strip{display:flex;width:80%;max-width:115px;height:9px;margin:6px auto 0;border-radius:3px;overflow:hidden}
+.strip i{flex:1}
+.small{color:var(--focus);font-size:13px;padding:3px 1px}
+.row{min-height:42px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row label{flex:1;font-size:14px;cursor:pointer}
+input[type=color]{background:none;border:none;padding:0;width:47px;height:29px;cursor:pointer;overflow:hidden}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-webkit-color-swatch{border:0;border-radius:4px}input::-moz-color-swatch{border:0;border-radius:4px}
+.hex{background:var(--paper);border:1px solid var(--line);width:92px;text-align:center;height:30px;font:14px monospace}
+.hex[aria-invalid=true]{border-color:#d13953}
+#preview{font-size:14px;background:#fff;color:#313133;border:1px solid var(--line);border-radius:6px;padding:11px 14px;line-height:1.7;overflow-wrap:anywhere}
+#preview.dark{background:#252628;color:#f1f1f1;border-color:#252628}
+#preview span{font-weight:600}
+#preview div:nth-child(4){margin-top:7px}
+.switch{display:flex;background:var(--box);border:1px solid var(--line);border-radius:5px;font-size:13px}
+.switch button{padding:3px 12px;border-radius:4px}
+.switch button[aria-pressed=true]{background:var(--pink);color:#333}
+textarea{width:100%;resize:none;display:block;padding:9px 10px;background:var(--box);border:1px solid var(--line);font:14px/1.5 monospace;word-break:break-all;overflow-wrap:anywhere}
+#copy{width:100%;padding:11px;background:var(--pink);color:#30202a;font-weight:bold;margin:10px 0 6px}
+#copy:hover{background:#ff9eb0}
+#copy:disabled{opacity:.55;cursor:default}
+#status{text-align:center;min-height:20px}
+#status.error{color:var(--focus)}
+details{font-size:13px;color:var(--sub);margin-top:10px}
+summary{cursor:pointer}
+#import{display:flex;gap:6px;margin-top:8px}
+#import input{flex:1;min-width:0;background:var(--box);border:1px solid var(--line);padding:7px}
+#import button{background:var(--pink);padding:5px 12px;color:#333}
+@media(max-width:600px){body{padding:8px}main{padding:15px 13px}h1{font-size:22px}#preview{padding:10px;font-size:13px}.bar{margin-top:13px}.row{min-height:44px}.hex{font-size:16px}#schemes{gap:6px}}
+@media(prefers-color-scheme:dark){body{--bg:#18191b;--paper:#26272a;--text:#f4f4f4;--sub:#c3c3c6;--line:#505155;--box:#202124;--focus:#ffb6c1;--light:#4c333d}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>悬赏令配色设置</h1><p>仅修改小小辅助的悬赏推荐文字，菜单保持原样。</p></header>
+<section><div class="bar"><h2>配色方案</h2><span id="choice" class="small"></span></div>
+<div id="schemes"></div></section>
+<section><div class="bar"><h2>自定义颜色</h2><button class="small" id="reset">恢复原版</button></div>
+<div id="editor"></div></section>
+<section><div class="bar"><h2>效果预览</h2><div class="switch"><button id="light">浅色</button><button id="dark">深色</button></div></div>
+<div id="preview">
+<div>悬赏壹「获取天道碎片」</div>
+<div><span data-i="0">可获修为</span>：3.8兆</div>
+<div><span data-i="1">完成奖励</span>：<span data-i="2">坐忘论</span> [坊市实时价格：82500万]</div>
+<div>⭐ <span data-i="3">检查到高价值物品【坐忘论】！</span></div>
+<div>🎯 <span data-i="4">推荐接取悬赏令1</span>（<span data-i="0">可获修为</span>3.8兆＆<span data-i="1">奖励</span>坐忘论）</div>
+</div></section>
+<section><div class="bar"><h2><label for="command">机器人指令</label></h2><p>自动生成</p></div>
+<textarea id="command" rows="2" readonly spellcheck="false"></textarea>
+<button id="copy">复制完整指令</button>
+<p id="status" role="status" aria-live="polite">复制后发送给机器人，下次悬赏推荐生效。</p>
+<details><summary>导入已有配色或恢复默认</summary>
+<p>发送「彩色渲染设置」查看当前配色码。将配色码或整条指令粘贴到下方即可继续编辑。发送「彩色渲染设置 默认」可直接重置。</p>
+<form id="import"><input id="incoming" aria-label="配色码或完整指令" placeholder="配色码或完整指令" maxlength="100" spellcheck="false"><button>导入</button></form>
+<p id="result" role="status"></p></details>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[
+ ['原版默认','7FB3D5 82C0A0 D4A843 E8B84B C97A84'],
+ ['樱花粉','A14E78 8A539A BD652F C14462 94516D'],
+ ['竹叶青','236C72 29764D A36A16 966121 405FA0'],
+ ['海盐蓝','2864AC 137880 A86412 B04839 6751A9'],
+ ['暮色紫','C3B1F8 89D6CD FFCE80 F0ACAA A7CAFF'],
+ ['暖阳橙','FFB77C FAD98E 90E1BC FFA1AA B9C6FF']
+].map(([name,c])=>[name,c.split(' ').map(v=>'#'+v)]);
+const labels=['可获修为','完成奖励 / 奖励','高价值物品名','高价值提示','推荐接取悬赏令'];
+let colors=[];
+const swatches=[],inputs=[],choices=[];
+function code(values){
+ const raw=values.join('').replace(/#/g,'').toUpperCase();
+ let crc=65535;
+ for(let i=0;i<raw.length;i+=2){
+   crc^=parseInt(raw.slice(i,i+2),16)<<8;
+   for(let b=0;b<8;b++)crc=((crc<<1)^((crc&32768)?0x1021:0))&65535;
+ }
+ return 'C1-'+raw+'-'+crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function notice(text,err=false){$('status').textContent=text;$('status').classList.toggle('error',err)}
+function refresh(){
+ const chosen=presets.findIndex(p=>p[1].join()==colors.join());
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===chosen));
+ $('choice').textContent=chosen===-1?'自定义':presets[chosen][0];
+ document.querySelectorAll('[data-i]').forEach(s=>s.style.color=colors[+s.dataset.i]);
+ const bad=inputs.some(v=>v.getAttribute('aria-invalid')==='true');
+ $('command').value=bad?'':'彩色渲染设置 '+code(colors);
+ $('copy').disabled=bad;
+ notice(bad?'请输入六位十六进制色值，例如 #7FB3D5。':'复制后发送给机器人，下次悬赏推荐生效。',bad);
+ $('result').textContent='';
+}
+function use(values){
+ colors=values.slice();
+ colors.forEach((c,i)=>{inputs[i].value=swatches[i].value=c;inputs[i].removeAttribute('aria-invalid')});
+ refresh();
+}
+presets.forEach(([name,values])=>{
+ const b=document.createElement('button');b.textContent=name;
+ const strip=document.createElement('span');strip.className='strip';
+ values.forEach(c=>{const s=document.createElement('i');s.style.background=c;strip.append(s)});
+ b.append(strip);b.onclick=()=>use(values);choices.push(b);$('schemes').append(b);
+});
+labels.forEach((name,i)=>{
+ const row=document.createElement('div');row.className='row';
+ const label=document.createElement('label'),pick=document.createElement('input'),hex=document.createElement('input');
+ label.textContent=name;label.htmlFor=pick.id='color'+i;
+ pick.type='color';hex.className='hex';hex.maxLength=7;hex.spellcheck=false;hex.setAttribute('aria-label',name+'色值');
+ pick.oninput=()=>{colors[i]=hex.value=pick.value.toUpperCase();hex.removeAttribute('aria-invalid');refresh()};
+ hex.oninput=()=>{
+    let v=hex.value.trim().toUpperCase();
+    const ok=/^#?[0-9A-F]{6}$/.test(v);hex.setAttribute('aria-invalid',!ok);
+    if(ok){colors[i]=pick.value='#'+v.replace(/^#/,'')}
+    refresh();
+ };
+ hex.onblur=()=>{if(hex.getAttribute('aria-invalid')!=='true')hex.value=colors[i]};
+ hex.onfocus=()=>hex.select();
+ swatches.push(pick);inputs.push(hex);row.append(label,pick,hex);$('editor').append(row);
+});
+function theme(dark){
+ $('preview').classList.toggle('dark',dark);
+ $('light').setAttribute('aria-pressed',!dark);$('dark').setAttribute('aria-pressed',dark);
+}
+$('light').onclick=()=>theme(false);$('dark').onclick=()=>theme(true);
+$('reset').onclick=()=>use(presets[0][1]);
+$('command').onclick=()=>$('command').select();
+$('copy').onclick=async()=>{
+ const area=$('command');let ok=false;
+ try{await navigator.clipboard.writeText(area.value);ok=true}catch(e){
+   area.focus();area.select();area.setSelectionRange(0,area.value.length);
+   try{ok=document.execCommand('copy')}catch(e){}
+ }
+ notice(ok?'指令已复制，粘贴到聊天框发送即可。':'指令已选中，请长按或按 Ctrl+C 复制。');
+};
+$('import').onsubmit=e=>{
+ e.preventDefault();
+ const input=$('incoming').value.trim().replace(/^彩色渲染设置\s+/,'').toUpperCase();
+ const m=/^C1-([A-F0-9]{30})-[0-9A-F]{4}$/.exec(input);
+ const values=m&&m[1].match(/.{6}/g).map(x=>'#'+x);
+ if(!values||code(values)!==input){$('result').textContent='配色码无效，请检查是否复制完整。';return}
+ use(values);$('result').textContent='已导入，可继续调整。';
+};
+theme(true);use(presets[0][1]);
+</script>
+</body></html>
