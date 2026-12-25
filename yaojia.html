@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坊市淘药 · 个人药价</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f6;color:#302e32;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:640px;margin:20px auto;background:white;padding:24px;border-radius:10px;box-shadow:0 2px 12px #0001}
+h1{text-align:center;margin:0;font-size:23px}p{color:#686369;font-size:13px;margin:5px 0 14px}
+header p{text-align:center}button,input,textarea{font:inherit;border:1px solid #dedbe0;background:white;color:inherit;border-radius:6px;padding:8px;min-width:0}
+button,summary{cursor:pointer}button:hover{background:#fff5f8}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #bc5977;outline-offset:1px}
+input,textarea{width:100%}textarea{resize:vertical;font:13px/1.5 monospace;word-break:break-all}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+nav button{padding:6px 0;font-size:14px}
+[aria-pressed=true],.pink{background:#ffeaf0;color:#922f50;border-color:#edb4c5}
+.row,footer,.bar{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.row{padding:9px 0;border-top:1px solid #eee}
+.row label{flex:1;font-weight:500}small{font-weight:400;display:block;font-size:12px;color:#787079}
+.step{display:flex;align-items:center}.step input{text-align:center;border-radius:0;width:76px;padding:6px 2px}
+.step button{width:36px;padding:6px 0;background:#f9f8f9;font-weight:600;border-radius:6px 0 0 6px;border-right:none}
+.step button:last-child{border-right:1px solid #dedbe0;border-left:none;border-radius:0 6px 6px 0}
+.changed label,#note{color:#a93359}.reset{font-size:13px;border:none;color:#7d5763;padding:6px}
+[aria-invalid=true]{background:#fff1ef;color:#a00}
+footer{position:sticky;bottom:0;background:white;border-top:1px solid #eee;padding:12px 0 calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+#copy{background:#ffb6c6;color:#46242e;border:none;font-weight:600;padding:10px 20px}
+#note{font-size:13px;flex-basis:100%}#note:empty{display:none}
+details{padding:12px 0;font-size:14px}summary{color:#804257} 
+@media(max-width:650px){main{margin:0;padding:18px 14px;border-radius:0}.row{gap:3px}.reset{padding:4px}.step input{width:64px}}
+</style>
+<main>
+<header><h1>坊市淘药 · 个人药价</h1><p>共 108 种药材　·　单位为万灵石　·　每次调整 10 万</p></header>
+<details><summary>导入已有药价</summary><p>发送「药价查看」，粘贴机器人返回的自定义药价指令，可继续调整。</p><textarea id="old" rows="3" aria-label="已有指令"></textarea><button id="load">导入配置</button> <span id="importMsg" role="status"></span></details>
+<input id="search" type="search" placeholder="搜索全部品阶，例如梧桐木" aria-label="搜索药材">
+<nav></nav>
+<div class="bar"><strong id="title"></strong><button id="only" class="reset">只看已改</button></div>
+<p>低于或等于设定价时推荐。留空沿用默认，填 0 关闭推荐。</p>
+<section></section>
+<details id="manual"><summary>查看或手动复制完整指令</summary><p>发送后将替换你的个人药价。其他玩家的设置不受影响。</p><textarea id="out" readonly rows="5" aria-label="生成指令"></textarea></details>
+<footer><span id="count"></span><button class="reset" id="clear">全部恢复</button><button id="copy">复制指令</button><div id="note" role="status"></div></footer>
+</main>
+<script>
+const names=["恒心草","红绫草","罗犀草","天青花","宁心草","凝血草","银月花","宁神花","地黄参","火精枣","剑芦","七星草","五柳根","天元果","何首乌","夜交藤","流莹草","蛇涎果","夏枯草","百草露","风灵花","伏龙参","凌风花","补天芝","紫猴花","九叶芝","幻心草","鬼臼草","轻灵草","龙葵","弗兰草","玄参","枫香脂","炼魂珠","玄冰花","炼血珠","血莲精","鸡冠草","银精芝","玉髓芝","菩提花","乌稠木","雪凝花","龙纹草","石龙芮","锦地罗","冰灵果","玉龙参","地心火芝","天蝉灵叶","雪玉骨参","腐骨灵花","天灵果","灯心草","穿心莲","龙鳞果","伴妖草","剑心竹","绝魂草","月灵花","三叶青芝","七彩月兰","三尾风叶","冰灵焰草","白沉脂","苦曼藤","血菩提","诱妖草","混元果","皇龙花","天剑笋","黑天麻","地心淬灵乳","天麻翡石精","八角玄冰草","奇茸通天菊","天问花","渊血冥花","芒焰果","问道花","血玉竹","肠蚀草","凤血果","冰精芝","木灵三针花","鎏鑫天晶草","檀芒九叶花","坎水玄冰果","阴阳黄泉花","厉魂血珀","浩淼水藤","道蕴花","狼桃","霸王花","太清玄灵草","冥胎骨","离火梧桐芝","尘磊岩麟果","剑魄竹笋","明心问道果","太乙碧莹花","森檀木","炼心芝","重元换血草","地龙干","龙须藤","鬼面花","梧桐木"], defaults={"恒心草":300,"红绫草":300,"罗犀草":0,"天青花":0,"宁心草":300,"凝血草":300,"银月花":0,"宁神花":0,"地黄参":300,"火精枣":300,"剑芦":0,"七星草":0,"五柳根":300,"天元果":300,"何首乌":0,"夜交藤":0,"流莹草":300,"蛇涎果":300,"夏枯草":0,"百草露":0,"风灵花":300,"伏龙参":300,"凌风花":0,"补天芝":0,"紫猴花":300,"九叶芝":300,"幻心草":0,"鬼臼草":0,"轻灵草":300,"龙葵":300,"弗兰草":0,"玄参":0,"枫香脂":300,"炼魂珠":300,"玄冰花":0,"炼血珠":0,"血莲精":300,"鸡冠草":300,"银精芝":240,"玉髓芝":240,"菩提花":300,"乌稠木":300,"雪凝花":0,"龙纹草":0,"石龙芮":300,"锦地罗":300,"冰灵果":0,"玉龙参":0,"地心火芝":320,"天蝉灵叶":320,"雪玉骨参":320,"腐骨灵花":320,"天灵果":300,"灯心草":300,"穿心莲":270,"龙鳞果":270,"伴妖草":290,"剑心竹":290,"绝魂草":290,"月灵花":290,"三叶青芝":420,"七彩月兰":420,"三尾风叶":390,"冰灵焰草":390,"白沉脂":300,"苦曼藤":300,"血菩提":310,"诱妖草":310,"混元果":350,"皇龙花":350,"天剑笋":350,"黑天麻":350,"地心淬灵乳":550,"天麻翡石精":550,"八角玄冰草":520,"奇茸通天菊":520,"天问花":300,"渊血冥花":300,"芒焰果":350,"问道花":350,"血玉竹":380,"肠蚀草":380,"凤血果":380,"冰精芝":380,"木灵三针花":760,"鎏鑫天晶草":760,"檀芒九叶花":700,"坎水玄冰果":700,"阴阳黄泉花":300,"厉魂血珀":300,"浩淼水藤":360,"道蕴花":360,"狼桃":380,"霸王花":380,"太清玄灵草":380,"冥胎骨":380,"离火梧桐芝":940,"尘磊岩麟果":940,"剑魄竹笋":850,"明心问道果":850,"太乙碧莹花":320,"森檀木":320,"炼心芝":370,"重元换血草":370,"地龙干":390,"龙须藤":390,"鬼面花":390,"梧桐木":390}, $=s=>document.querySelector(s), grades='一二三四五六七八九';
+let values=names.map(()=>''), group=0, only=false;
+const valid=v=>v===''||(/^(0|[1-9][0-9]{0,5})$/.test(v)&&Number(v)%10===0);
+function check(s){let n=0;for(const c of s)n=(n*31+c.charCodeAt(0))%46656;return n.toString(36).padStart(3,'0')}
+function encode(){
+ const entries=values.map((v,i)=>v===''?'':i.toString(36).padStart(2,'0')+(Number(v)/10).toString(36)).filter(Boolean);
+ const body='H1_'+entries.join('_');return '药价设置 '+(entries.length?body+'_'+check(body):'默认');
+}
+function decode(s){
+ let code=s.trim().replace(/^药价设置\s+/,'');
+ const next=names.map(()=>'');
+ if(code==='默认')return next;
+ if(check(code.slice(0,-4))!==code.slice(-3)||code[code.length-4]!=='_')throw Error();
+ code=code.slice(0,-4);
+ if(!/^H1(?:_[a-z0-9]{3,6}){1,108}$/.test(code))throw Error();
+ for(const item of code.split('_').slice(1)){
+ const i=parseInt(item.slice(0,2),36);
+ if(i>=108||next[i]!=='')throw Error();
+ next[i]=String(parseInt(item.slice(2),36)*10);
+ }
+ if(!next.every(valid))throw Error();
+ return next;
+}
+function update(){
+ const i=values.findIndex(v=>!valid(v));
+ $('#count').textContent='已改 '+values.filter(v=>v!=='').length+' / 108';
+ $('#copy').disabled=i>=0;$('#out').value=i<0?encode():'';
+ $('#note').textContent=i<0?'':names[i]+' 请填写 0 至 999990 之间的 10 的整数倍';
+}
+function draw(){
+ const q=$('#search').value.trim();
+ $('nav').innerHTML=['全部',...Array.from(grades,g=>g+'品')].map((g,i)=>'<button aria-pressed="'+(!q&&!only&&group===i)+'">'+g+'</button>').join('');
+ $('nav').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{only=false;group=i;$('#search').value='';draw()});
+ let list=names.map((n,i)=>i).filter(i=>(only?values[i]!=='':q||!group||Math.floor(i/12)===group-1)&&names[i].includes(q));
+ $('#title').textContent=(only?'已修改':q?'搜索结果':group?grades[group-1]+'品药材':'全部药材')+' · '+list.length;
+ $('#only').textContent=only?'返回列表':'只看已改';
+ const box=$('section');box.textContent=list.length?'':'暂无符合条件的药材';
+ for(const i of list){
+ const name=names[i],base=defaults[name],r=document.createElement('div');
+ r.className='row';r.innerHTML='<label for="p'+i+'">'+name+'<small>'+grades[Math.floor(i/12)]+'品 · '+(!base?'默认不推荐':'默认 '+base+' 万')+'</small></label><div class="step"><button aria-label="减少'+name+'">−</button><input inputmode="numeric" id="p'+i+'" placeholder="'+(base??'默认')+'"><button aria-label="增加'+name+'">＋</button></div><button class="reset" aria-label="恢复'+name+'">恢复</button>';
+ const input=r.querySelector('input'),[minus,plus,reset]=r.querySelectorAll('button');
+ function set(v,notify=true){values[i]=v;if(input.value!==v)input.value=v;r.classList.toggle('changed',v!=='');input.setAttribute('aria-invalid',!valid(v));reset.disabled=v==='';minus.disabled=plus.disabled=v===''&&base==null;if(notify)update()}
+ input.oninput=()=>set(input.value.trim());reset.onclick=()=>{set('');if(only)draw()};
+ for(const [b,d] of [[minus,-10],[plus,10]])b.onclick=()=>set(String(Math.max(0,Math.min(999990,Math.round((Number(values[i]||base)||0)/10)*10+d))));
+ set(values[i],false);box.append(r)
+ }
+ update()
+}
+$('#search').oninput=()=>{only=false;draw()};$('#only').onclick=()=>{only=!only;$('#search').value='';draw()};
+$('#clear').onclick=()=>{if(confirm('恢复全部 108 种药材的默认价？')){values.fill('');draw()}};
+$('#load').onclick=()=>{try{values=decode($('#old').value);$('#importMsg').textContent='导入成功';draw()}catch{$('#importMsg').textContent='指令格式有误，原配置已保留'}};
+$('#copy').onclick=async()=>{const cmd=encode();try{await navigator.clipboard.writeText(cmd);$('#note').textContent='已复制，粘贴给机器人即可生效。'}catch{$('#manual').open=true;$('#out').focus();$('#out').select();$('#note').textContent='请长按选中的指令复制。'}};
+draw();
+</script></html>
